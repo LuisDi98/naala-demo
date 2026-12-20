@@ -55,9 +55,10 @@ export default function Page() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-24">
-      <header className="no-print flex items-center justify-between py-6">
-        <button type="button" onClick={() => setStep("inicio")} className="font-display text-2xl font-semibold">
-          Lumen <span className="text-clay">Residencial</span>
+      <header className="no-print flex items-center justify-between gap-4 py-6">
+        <button type="button" onClick={() => setStep("inicio")} className="group flex items-baseline gap-2 text-left">
+          <span className="font-display text-3xl font-semibold tracking-[0.18em] text-ivory">LUMEN</span>
+          <span className="eyebrow text-gold transition-colors group-hover:text-gold-light">Residencial</span>
         </button>
         <Stepper step={step} />
       </header>
@@ -91,16 +92,20 @@ function Stepper({ step }: { step: Step }) {
   ];
   const current = steps.findIndex((s) => s.id === step);
   return (
-    <ol className="hidden items-center gap-2 text-sm sm:flex" aria-label="Pasos">
+    <ol className="glass hidden items-center gap-1 rounded-full p-1 text-sm sm:flex" aria-label="Pasos">
       {steps.map((s, i) => (
-        <li key={s.id} className="flex items-center gap-2">
+        <li key={s.id}>
           <span
             aria-current={i === current ? "step" : undefined}
-            className={`rounded-full px-3 py-1 ${
-              i === current ? "bg-ink text-sand" : i < current ? "bg-sand-2 text-ink" : "text-ink-muted"
+            className={`block rounded-full px-3.5 py-1.5 ${
+              i === current
+                ? "bg-gold/15 font-semibold text-gold-light ring-1 ring-gold/50"
+                : i < current
+                  ? "text-silver"
+                  : "text-silver-dim"
             }`}
           >
-            {i + 1}. {s.label}
+            <span className="tabular-nums">{i + 1}</span> · {s.label}
           </span>
         </li>
       ))}
@@ -111,44 +116,47 @@ function Stepper({ step }: { step: Step }) {
 function Inicio({ onChoose }: { onChoose: (m: HomeModel) => void }) {
   return (
     <>
-      <section className="grid items-center gap-10 py-12 md:grid-cols-2 md:py-20">
+      <section className="grid items-center gap-10 py-12 md:grid-cols-[1.05fr_1fr] md:py-20">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-clay uppercase">Residencial de ejemplo</p>
-          <h1 className="mt-3 text-4xl leading-tight font-semibold md:text-6xl">Personalizá tu casa antes de mudarte.</h1>
-          <p className="mt-5 max-w-lg text-lg text-ink-muted">
+          <p className="eyebrow text-gold">Residencial de ejemplo</p>
+          <h1 className="mt-4 text-5xl leading-[1.02] font-medium text-ivory md:text-7xl">
+            Personalizá tu casa <em className="font-display text-gold-light italic">antes</em> de mudarte.
+          </h1>
+          <span aria-hidden="true" className="mt-6 block h-px w-24 bg-linear-to-r from-gold to-silver/40" />
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-silver">
             Elegí tu modelo, escogé acabados y equipamiento, y recibí tu contrato listo para revisar. Todo desde el navegador.
           </p>
-          <a href="#modelos" className="mt-8 inline-block rounded-md bg-forest px-6 py-3 font-semibold text-white">
+          <a href="#modelos" className="btn-gold mt-9 inline-block rounded-full px-7 py-3.5 font-semibold">
             Ver modelos
           </a>
         </div>
-        <House levels={2} className="w-full drop-shadow-sm" />
+        <div className="glass hairline rounded-[2rem] p-6 md:p-8">
+          <House levels={2} className="w-full" />
+        </div>
       </section>
 
       <section id="modelos" className="scroll-mt-8 py-10">
-        <h2 className="text-3xl font-semibold md:text-4xl">Modelos disponibles</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <p className="eyebrow text-silver">Colección</p>
+        <h2 className="mt-2 text-4xl font-medium md:text-5xl">Modelos disponibles</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           {models.map((m) => (
-            <article key={m.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
-              <div className="rounded-xl bg-sand-2 p-4">
+            <article key={m.id} className="glass hairline flex flex-col rounded-3xl p-5">
+              <div className="glass-soft rounded-2xl p-4">
                 <House levels={m.levels} className="w-full" />
               </div>
-              <h3 className="mt-5 text-2xl font-semibold">{m.name}</h3>
-              <p className="mt-1 text-ink-muted">{m.blurb}</p>
-              <dl className="mt-4 grid grid-cols-4 gap-2 text-center text-sm">
+              <h3 className="mt-6 text-3xl font-medium">{m.name}</h3>
+              <p className="mt-1 text-silver">{m.blurb}</p>
+              <dl className="mt-5 grid grid-cols-4 divide-x divide-line rounded-xl border border-line text-center text-sm">
                 <Fact label="m²" value={m.area} />
                 <Fact label="Cuartos" value={m.bedrooms} />
                 <Fact label="Baños" value={m.bathrooms} />
                 <Fact label="Niveles" value={m.levels} />
               </dl>
-              <p className="mt-4 text-sm text-ink-muted">
-                Desde <span className="font-semibold text-ink">{money(m.basePrice)}</span>
+              <p className="mt-5 flex items-baseline justify-between text-sm text-silver">
+                <span className="eyebrow">Desde</span>
+                <span className="font-display text-2xl font-semibold text-gold-light tabular-nums">{money(m.basePrice)}</span>
               </p>
-              <button
-                type="button"
-                onClick={() => onChoose(m)}
-                className="mt-5 rounded-md bg-ink px-5 py-3 font-semibold text-sand transition-transform hover:-translate-y-0.5"
-              >
+              <button type="button" onClick={() => onChoose(m)} className="btn-ghost mt-5 rounded-full px-5 py-3 font-semibold">
                 Personalizar {m.name}
               </button>
             </article>
@@ -161,9 +169,9 @@ function Inicio({ onChoose }: { onChoose: (m: HomeModel) => void }) {
 
 function Fact({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg bg-sand p-2">
-      <dt className="text-xs text-ink-muted">{label}</dt>
-      <dd className="font-semibold">{value}</dd>
+    <div className="px-1 py-2.5">
+      <dt className="text-xs text-silver-dim">{label}</dt>
+      <dd className="mt-0.5 font-semibold text-ivory tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -194,25 +202,26 @@ function Pin({
 
   return (
     <section className="mx-auto max-w-md py-12">
-      <button type="button" onClick={onBack} className="text-sm text-ink-muted hover:text-ink">
+      <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
         ← Cambiar modelo
       </button>
-      <h1 className="mt-4 text-3xl font-semibold">Acceso con PIN</h1>
-      <p className="mt-2 text-ink-muted">
+      <p className="eyebrow mt-6 text-gold">Acceso privado</p>
+      <h1 className="mt-2 text-4xl font-medium">Acceso con PIN</h1>
+      <p className="mt-3 leading-relaxed text-silver">
         En el proyecto real, ventas genera un PIN de un solo uso para cada comprador del {model.name}. En esta demo usá{" "}
-        <strong className="text-ink">{DEMO_PIN}</strong>.
+        <strong className="text-gold-light tabular-nums">{DEMO_PIN}</strong>.
       </p>
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-white p-6" noValidate>
-        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <form onSubmit={submit} className="glass hairline mt-8 flex flex-col gap-5 rounded-3xl p-6 md:p-7" noValidate>
+        <label className="flex flex-col gap-2 text-sm font-semibold text-silver">
           Nombre completo
           <input
             value={buyer}
             onChange={(e) => setBuyer(e.target.value)}
             autoComplete="name"
-            className="rounded-md border border-line px-3 py-2.5 font-normal"
+            className="field rounded-xl px-3.5 py-3 text-base font-normal outline-none"
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-silver">
           PIN
           <input
             value={pin}
@@ -221,15 +230,15 @@ function Pin({
             autoComplete="one-time-code"
             aria-describedby={error ? "pin-error" : undefined}
             aria-invalid={Boolean(error)}
-            className="rounded-md border border-line px-3 py-2.5 font-mono text-lg tracking-[0.5em]"
+            className="field rounded-xl px-3.5 py-3 font-mono text-lg tracking-[0.5em] outline-none"
           />
         </label>
         {error && (
-          <p id="pin-error" role="alert" className="text-sm text-clay">
+          <p id="pin-error" role="alert" className="text-sm text-alert">
             {error}
           </p>
         )}
-        <button type="submit" className="rounded-md bg-forest px-5 py-3 font-semibold text-white">
+        <button type="submit" className="btn-gold mt-1 rounded-full px-5 py-3.5 font-semibold">
           Entrar
         </button>
       </form>
@@ -264,14 +273,14 @@ function Configurar({
   }
 
   return (
-    <section className="grid gap-8 py-8 lg:grid-cols-[1fr_320px]">
+    <section className="grid gap-8 py-8 lg:grid-cols-[1fr_340px]">
       <div>
-        <button type="button" onClick={onBack} className="text-sm text-ink-muted hover:text-ink">
+        <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
           ← Cambiar modelo
         </button>
-        <h1 className="mt-3 text-3xl font-semibold">Personalizá tu {model.name}</h1>
+        <h1 className="mt-3 text-4xl font-medium md:text-5xl">Personalizá tu {model.name}</h1>
 
-        <div role="tablist" aria-label="Categorías" className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        <div role="tablist" aria-label="Categorías" className="glass mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1">
           {categories.map((c) => (
             <button
               key={c.id}
@@ -279,8 +288,8 @@ function Configurar({
               type="button"
               aria-selected={c.id === category.id}
               onClick={() => setTab(c.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
-                c.id === category.id ? "bg-ink text-sand" : "bg-white text-ink-muted hover:text-ink"
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                c.id === category.id ? "bg-gold/15 text-gold-light ring-1 ring-gold/50" : "text-silver hover:text-ivory"
               }`}
             >
               {c.title}
@@ -288,20 +297,22 @@ function Configurar({
           ))}
         </div>
 
-        <div role="tabpanel" aria-label={category.title} className="mt-6 flex flex-col gap-8">
+        <div role="tabpanel" aria-label={category.title} className="mt-8 flex flex-col gap-10">
           {category.questions.map((q) => (
             <fieldset key={q.id}>
-              <legend className="text-lg font-semibold">{q.label}</legend>
-              {q.help && <p className="text-sm text-ink-muted">{q.help}</p>}
-              {q.kind === "multi" && <p className="text-sm text-ink-muted">Podés elegir varios.</p>}
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <legend className="font-display text-2xl font-medium">{q.label}</legend>
+              {q.help && <p className="mt-1 text-sm text-silver">{q.help}</p>}
+              {q.kind === "multi" && <p className="mt-1 text-sm text-silver">Podés elegir varios.</p>}
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {q.options.map((o) => {
                   const checked = selection[q.id]?.includes(o.id) ?? false;
                   return (
                     <label
                       key={o.id}
-                      className={`flex cursor-pointer flex-col gap-3 rounded-xl border-2 bg-white p-3 transition-colors ${
-                        checked ? "border-forest" : "border-transparent hover:border-line"
+                      className={`glass-soft relative flex cursor-pointer flex-col gap-3 rounded-2xl p-3 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-light ${
+                        checked
+                          ? "border-gold/80 bg-gold/[0.08] shadow-[0_0_0_1px_rgb(201_169_110/0.35),0_12px_30px_-18px_rgb(201_169_110/0.6)]"
+                          : "hover:border-line-strong"
                       }`}
                     >
                       <input
@@ -311,12 +322,20 @@ function Configurar({
                         onChange={() => pick(q, o.id)}
                         className="sr-only"
                       />
-                      {o.swatch && <span className="block h-16 rounded-lg border border-line" style={{ background: o.swatch }} />}
+                      {o.swatch && (
+                        <span className="block h-16 rounded-xl border border-white/10" style={{ background: o.swatch }} />
+                      )}
                       <span className="flex items-center justify-between gap-2 text-sm">
-                        <span className="font-semibold">{o.label}</span>
-                        <span className="text-ink-muted">{o.price ? `+ ${money(o.price)}` : "Incluido"}</span>
+                        <span className="font-semibold text-ivory">{o.label}</span>
+                        <span className={`tabular-nums ${o.price ? "text-gold" : "text-silver"}`}>
+                          {o.price ? `+ ${money(o.price)}` : "Incluido"}
+                        </span>
                       </span>
-                      {checked && <span className="text-xs font-semibold text-forest">Seleccionado</span>}
+                      {checked && (
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-gold-light">
+                          <Check /> Seleccionado
+                        </span>
+                      )}
                     </label>
                   );
                 })}
@@ -325,12 +344,12 @@ function Configurar({
           ))}
         </div>
 
-        <div className="mt-10 flex justify-between">
+        <div className="mt-12 flex justify-between gap-3">
           <button
             type="button"
             disabled={tabIndex === 0}
             onClick={() => setTab(categories[tabIndex - 1].id)}
-            className="rounded-md border border-line px-5 py-2.5 font-semibold disabled:opacity-40"
+            className="btn-ghost rounded-full px-6 py-2.5 font-semibold disabled:opacity-40"
           >
             Anterior
           </button>
@@ -338,39 +357,51 @@ function Configurar({
             <button
               type="button"
               onClick={() => setTab(categories[tabIndex + 1].id)}
-              className="rounded-md bg-ink px-5 py-2.5 font-semibold text-sand"
+              className="btn-ghost rounded-full px-6 py-2.5 font-semibold"
             >
               Siguiente
             </button>
           ) : (
-            <button type="button" onClick={onDone} className="rounded-md bg-forest px-5 py-2.5 font-semibold text-white">
+            <button type="button" onClick={onDone} className="btn-gold rounded-full px-6 py-2.5 font-semibold">
               Ver contrato
             </button>
           )}
         </div>
       </div>
 
-      <aside className="h-fit rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-6">
-        <h2 className="text-xl font-semibold">Resumen</h2>
-        <dl className="mt-4 flex flex-col gap-2 text-sm">
+      <aside className="glass hairline h-fit rounded-3xl p-6 lg:sticky lg:top-6">
+        <p className="eyebrow text-silver">Resumen</p>
+        <h2 className="mt-1 text-2xl font-medium">{model.name}</h2>
+        <dl className="mt-5 flex flex-col gap-2.5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-ink-muted">{model.name}</dt>
-            <dd>{money(model.basePrice)}</dd>
+            <dt className="text-silver">Precio base</dt>
+            <dd className="tabular-nums">{money(model.basePrice)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-ink-muted">Extras</dt>
-            <dd aria-live="polite">{money(extras)}</dd>
+            <dt className="text-silver">Extras</dt>
+            <dd aria-live="polite" className="tabular-nums">
+              {money(extras)}
+            </dd>
           </div>
-          <div className="mt-2 flex justify-between border-t border-line pt-3 text-base font-semibold">
-            <dt>Total</dt>
-            <dd>{money(model.basePrice + extras)}</dd>
+          <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
+            <dt className="eyebrow text-silver">Total</dt>
+            <dd className="font-display text-3xl font-semibold text-gold-light tabular-nums">{money(model.basePrice + extras)}</dd>
           </div>
         </dl>
-        <button type="button" onClick={onDone} className="mt-5 w-full rounded-md bg-forest px-5 py-3 font-semibold text-white">
+        <button type="button" onClick={onDone} className="btn-gold mt-6 w-full rounded-full px-5 py-3.5 font-semibold">
           Ver contrato
         </button>
       </aside>
     </section>
+  );
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4.8 8.2l2.1 2.1 4.3-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -392,25 +423,29 @@ function Contrato({
   return (
     <section className="py-8">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="text-sm text-ink-muted hover:text-ink">
+        <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
           ← Volver a personalizar
         </button>
-        <button type="button" onClick={() => window.print()} className="rounded-md bg-forest px-5 py-2.5 font-semibold text-white">
+        <button type="button" onClick={() => window.print()} className="btn-gold rounded-full px-6 py-2.5 font-semibold">
           Imprimir o guardar en PDF
         </button>
       </div>
 
-      <article className="mx-auto mt-6 max-w-3xl rounded-2xl border border-line bg-white p-8 md:p-12">
-        <p className="text-center text-sm font-semibold tracking-wide text-clay uppercase">Documento de ejemplo, sin validez</p>
-        <h1 className="mt-2 text-center text-3xl font-semibold">Anexo de personalización</h1>
-        <p className="mt-6 text-ink-muted">
+      {/* El documento va en papel sólido: el vidrio es para la interfaz, no para leer tablas. */}
+      <article className="print-plain mx-auto mt-8 max-w-3xl rounded-3xl bg-paper p-8 text-paper-ink shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] ring-1 ring-gold/30 md:p-12">
+        <div className="flex items-baseline justify-between border-b border-gold-ink/30 pb-4">
+          <span className="font-display text-xl font-semibold tracking-[0.18em]">LUMEN</span>
+          <span className="eyebrow text-gold-ink">Documento de ejemplo, sin validez</span>
+        </div>
+        <h1 className="mt-8 text-center text-4xl font-medium">Anexo de personalización</h1>
+        <p className="mt-6 leading-relaxed text-paper-muted">
           En la fecha {today}, {buyer || "el comprador"} elige las siguientes opciones para su vivienda {model.name} ({model.area} m²) en
           Lumen Residencial, un proyecto ficticio.
         </p>
 
         <table className="mt-8 w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-line text-ink-muted">
+            <tr className="border-b border-paper-ink/20 text-paper-muted">
               <th className="py-2 font-semibold">Categoría</th>
               <th className="py-2 font-semibold">Elemento</th>
               <th className="py-2 font-semibold">Elección</th>
@@ -419,31 +454,37 @@ function Contrato({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.question} className="border-b border-line">
-                <td className="py-2 text-ink-muted">{r.category}</td>
+              <tr key={r.question} className="border-b border-paper-ink/10">
+                <td className="py-2 text-paper-muted">{r.category}</td>
                 <td className="py-2">{r.question}</td>
                 <td className="py-2 font-semibold">{r.answer}</td>
-                <td className="py-2 text-right">{r.price ? money(r.price) : "Incluido"}</td>
+                <td className="py-2 text-right tabular-nums">{r.price ? money(r.price) : "Incluido"}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={3} className="pt-4 text-right">Precio base</td>
-              <td className="pt-4 text-right">{money(model.basePrice)}</td>
+              <td colSpan={3} className="pt-4 text-right text-paper-muted">
+                Precio base
+              </td>
+              <td className="pt-4 text-right tabular-nums">{money(model.basePrice)}</td>
             </tr>
             <tr>
-              <td colSpan={3} className="text-right">Extras</td>
-              <td className="text-right">{money(extras)}</td>
+              <td colSpan={3} className="text-right text-paper-muted">
+                Extras
+              </td>
+              <td className="text-right tabular-nums">{money(extras)}</td>
             </tr>
             <tr className="text-base font-semibold">
-              <td colSpan={3} className="pt-2 text-right">Total</td>
-              <td className="pt-2 text-right">{money(model.basePrice + extras)}</td>
+              <td colSpan={3} className="pt-3 text-right">
+                Total
+              </td>
+              <td className="pt-3 text-right text-gold-ink tabular-nums">{money(model.basePrice + extras)}</td>
             </tr>
           </tfoot>
         </table>
 
-        <p className="mt-10 text-sm text-ink-muted">
+        <p className="mt-10 text-sm text-paper-muted">
           En el proyecto real, este documento se genera en el servidor desde una plantilla, se convierte a PDF y se envía por correo. En
           esta demo se arma en el navegador.
         </p>
