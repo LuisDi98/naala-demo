@@ -154,7 +154,7 @@ function Inicio({ onChoose }: { onChoose: (m: HomeModel) => void }) {
               </dl>
               <p className="mt-5 flex items-baseline justify-between text-sm text-silver">
                 <span className="eyebrow">Desde</span>
-                <span className="font-display text-2xl font-semibold text-gold-light tabular-nums">{money(m.basePrice)}</span>
+                <span className="font-display text-2xl font-semibold text-gold-light lining-nums tabular-nums">{money(m.basePrice)}</span>
               </p>
               <button type="button" onClick={() => onChoose(m)} className="btn-ghost mt-5 rounded-full px-5 py-3 font-semibold">
                 Personalizar {m.name}
@@ -385,7 +385,7 @@ function Configurar({
           </div>
           <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
             <dt className="eyebrow text-silver">Total</dt>
-            <dd className="font-display text-3xl font-semibold text-gold-light tabular-nums">{money(model.basePrice + extras)}</dd>
+            <dd className="font-display text-3xl font-semibold text-gold-light lining-nums tabular-nums">{money(model.basePrice + extras)}</dd>
           </div>
         </dl>
         <button type="button" onClick={onDone} className="btn-gold mt-6 w-full rounded-full px-5 py-3.5 font-semibold">

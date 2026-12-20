@@ -18,13 +18,7 @@ export function House({ levels, className = "" }: { levels: number; className?: 
           <stop offset="0" stopColor="#f3dca8" />
           <stop offset="1" stopColor="#c9a96e" />
         </linearGradient>
-        <radialGradient id={`${id}-glow`} cx="0.5" cy="0.6" r="0.6">
-          <stop offset="0" stopColor="#c9a96e" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#c9a96e" stopOpacity="0" />
-        </radialGradient>
       </defs>
-
-      <ellipse cx="120" cy="115" rx="120" ry="60" fill={`url(#${id}-glow)`} />
       <rect x="0" y="151" width="240" height="19" fill="#151a22" />
       <line x1="0" y1="150.5" x2="240" y2="150.5" stroke="#b9bfc8" strokeOpacity="0.5" />
 
