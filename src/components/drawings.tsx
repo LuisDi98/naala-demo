@@ -15,20 +15,20 @@ export function Elevation({ model, animate = false, dims = true, className = "",
   const spec = facades[model.id] ?? facades.cedro;
   return (
     <svg
-      viewBox="0 0 400 244"
+      viewBox={dims ? "0 0 400 244" : "0 20 400 186"}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
       className={`${animate ? "draw" : ""} ${className}`}
     >
       {/* vidrio con luz encendida, muy tenue */}
-      <g className="fade" fill={GOLD} fillOpacity="0.09">
+      <g className="fade" fill={GOLD} fillOpacity="0.14">
         {spec.glass}
       </g>
       <g fill="none" stroke={SILVER} strokeWidth="1.25" strokeLinejoin="round">
         <line x1="6" y1="200" x2="394" y2="200" pathLength={1} />
         {spec.lines}
-        <Tree x={spec.tree} />
+        {spec.tree > 0 && <Tree x={spec.tree} />}
       </g>
       <g fill="none" stroke={GOLD} strokeWidth="1.25">
         {spec.door}
@@ -99,7 +99,7 @@ const facades: Record<
   brisa: {
     w: [74, 334],
     top: 104,
-    tree: 362,
+    tree: 0,
     glass: (
       <>
         <rect x="94" y="142" width="100" height="40" />
@@ -204,7 +204,7 @@ const plans: Record<string, Room[]> = {
   brisa: [
     { x: 0, y: 0, w: 100, h: 60, label: "Sala y comedor" },
     { x: 100, y: 0, w: 80, h: 40, label: "Cocina" },
-    { x: 100, y: 40, w: 80, h: 70, label: "Dormitorio principal" },
+    { x: 100, y: 40, w: 80, h: 70, label: "Principal" },
     { x: 0, y: 60, w: 60, h: 50, label: "Dormitorio" },
     { x: 60, y: 60, w: 40, h: 25, label: "Baño" },
     { x: 60, y: 85, w: 40, h: 25, label: "Baño" },

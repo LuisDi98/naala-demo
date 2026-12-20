@@ -181,7 +181,7 @@ function Inicio({ onChoose }: { onChoose: (m: HomeModel) => void }) {
               <div className="md:col-span-7">
                 <Elevation model={m} title={`Fachada del ${m.name}`} className="w-full" />
                 <div className="mt-6 flex items-end gap-5">
-                  <FloorPlan model={m} className="w-40 shrink-0 sm:w-48" />
+                  <FloorPlan model={m} className="w-52 shrink-0 sm:w-64" />
                   <p className="pb-1 text-xs text-silver-dim">Planta baja, sin escala</p>
                 </div>
               </div>
@@ -268,7 +268,7 @@ function Pin({
         <div className="mt-10 hidden max-w-sm md:block">
           <Elevation model={model} dims={false} className="w-full opacity-80" />
           <p className="mt-2 text-xs text-silver-dim">
-            Modelo {model.code} · {model.name} · {model.area} m²
+            Modelo {model.code} · {model.name.replace("Modelo ", "")} · {model.area} m²
           </p>
         </div>
       </div>
@@ -323,7 +323,7 @@ function useTween(value: number) {
     const t0 = performance.now();
     let raf = 0;
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / 400);
+      const k = Math.max(0, Math.min(1, (t - t0) / 400));
       const eased = 1 - Math.pow(1 - k, 3);
       const v = Math.round(start + (value - start) * eased);
       from.current = v;
@@ -467,7 +467,7 @@ function Configurar({
       <aside className="glass h-fit p-6 lg:sticky lg:top-24">
         <Elevation model={model} dims={false} className="w-full opacity-90" />
         <p className="mt-4 text-sm text-gold">Modelo {model.code}</p>
-        <h2 className="text-3xl">{model.name}</h2>
+        <h2 className="text-3xl">{model.name.replace("Modelo ", "")}</h2>
         <dl className="mt-5 flex flex-col gap-2.5 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-silver">Precio base</dt>
