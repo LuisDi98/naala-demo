@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Paleta "Ónix y metal": base oscura y fría, marfil para leer, plata para lo
- * secundario y oro champán mate solo como acento (regla 60-30-10).
- * Contrastes WCAG medidos sobre #0B0E13 y sobre el vidrio (#1A1F29):
- *   marfil 16.7:1 · plata 10.4:1 (8.0 en vidrio) · plata tenue 6.5:1 (5.5 en vidrio)
- *   oro 8.6:1 (7.4 en vidrio) · texto ónix sobre botón oro 6.9:1 o más
- * En el papel del anexo (#F7F3EC): tinta 14.9:1 · gris 7.3:1 · oro texto 5.6:1
+ * Paleta "Ónix y metal" (sin cambios): base oscura, marfil para leer, plata para
+ * lo secundario y oro champán mate solo como acento.
+ * Contrastes WCAG sobre #0B0E13: marfil 16.7:1 · plata 10.4:1 · plata tenue 6.5:1
+ * · oro 8.6:1 · ónix sobre botón oro 8.6:1. Papel del anexo: tinta 14.9:1 ·
+ * gris 7.3:1 · oro texto 5.6:1.
+ *
+ * Reglas de forma: dos radios (4 px controles, 12 px paneles), superficies
+ * planas con borde fino, y vidrio solo donde hay contenido detrás (encabezado
+ * fijo y resumen).
  */
 @theme {
   --color-onyx: #0b0e13;
@@ -17,16 +20,19 @@
   --color-gold: #c9a96e;
   --color-gold-light: #e2c88f;
   --color-gold-deep: #b8955a;
-  --color-gold-ink: #7a5c2b; /* oro para texto sobre papel claro */
+  --color-gold-ink: #7a5c2b;
   --color-paper: #f7f3ec;
   --color-paper-ink: #1b1f27;
   --color-paper-muted: #4a505b;
   --color-alert: #f0a3a3;
-  --color-line: rgb(200 206 214 / 0.16);
-  --color-line-strong: rgb(200 206 214 / 0.3);
+  --color-line: rgb(200 206 214 / 0.14);
+  --color-line-strong: rgb(200 206 214 / 0.28);
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 4px;
+  --radius-panel: 12px;
 }
 
 html {
@@ -36,30 +42,9 @@ html {
 }
 
 body {
-  position: relative;
-  isolation: isolate; /* la retícula de ::before queda sobre este fondo y bajo el contenido */
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(60rem 40rem at 85% -10%, rgb(201 169 110 / 0.16), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 60%, rgb(185 191 200 / 0.1), transparent 60%),
-    radial-gradient(40rem 30rem at 70% 110%, rgb(201 169 110 / 0.08), transparent 60%),
-    linear-gradient(180deg, var(--color-onyx) 0%, var(--color-onyx-2) 100%);
-  background-attachment: fixed;
-}
-
-/* Retícula arquitectónica muy tenue: da algo que desenfocar detrás del vidrio. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(200 206 214 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(200 206 214 / 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+  background: linear-gradient(180deg, var(--color-onyx) 0%, var(--color-onyx-2) 100%) fixed;
 }
 
 h1,
@@ -67,7 +52,12 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -78,81 +68,81 @@ h3 {
 :focus-visible {
   outline: 2px solid var(--color-gold-light);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
-/* ---------- Vidrio ----------
- * Más desenfoque que transparencia, para que el texto siempre caiga sobre un
- * fondo casi uniforme. Respaldo sólido si el navegador no tiene backdrop-filter
- * o si la persona pidió menos transparencia o más contraste. */
 @layer components {
+  .surface {
+    background: rgb(255 255 255 / 0.025);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+
   .glass {
-    background: rgb(26 31 41 / 0.58);
+    background: rgb(22 27 36 / 0.62);
     border: 1px solid var(--color-line);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 24px 60px -28px rgb(0 0 0 / 0.75);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
+    border-radius: var(--radius-panel);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
   }
 
-  .glass-soft {
-    background: rgb(255 255 255 / 0.035);
-    border: 1px solid var(--color-line);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
-  /* Filo metálico: una línea fina de oro a plata en el borde superior. */
-  .hairline {
-    position: relative;
-    isolation: isolate;
-  }
-  .hairline::before {
-    content: "";
-    position: absolute;
-    inset: 0 12% auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-gold) 35%, var(--color-silver) 70%, transparent);
-    opacity: 0.8;
-    pointer-events: none;
+  .glass-bar {
+    background: rgb(11 14 19 / 0.72);
+    border-bottom: 1px solid var(--color-line);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
   }
 
   .btn-gold {
-    background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold) 55%, var(--color-gold-deep));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    background: var(--color-gold);
     color: var(--color-onyx);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 10px 30px -12px rgb(201 169 110 / 0.55);
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      filter 0.2s ease;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
   }
   .btn-gold:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.05);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),
-      0 14px 34px -12px rgb(201 169 110 / 0.7);
+    background: var(--color-gold-light);
   }
 
-  .btn-ghost {
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
     border: 1px solid var(--color-line-strong);
     color: var(--color-ivory);
+    font-weight: 600;
     transition:
       border-color 0.2s ease,
-      color 0.2s ease,
-      background-color 0.2s ease;
+      color 0.2s ease;
   }
-  .btn-ghost:hover:not(:disabled) {
+  .btn-line:hover:not(:disabled) {
     border-color: var(--color-gold);
     color: var(--color-gold-light);
-    background-color: rgb(201 169 110 / 0.06);
+  }
+
+  .link {
+    color: var(--color-silver);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 5px;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+  .link:hover {
+    color: var(--color-gold-light);
+    text-decoration-color: var(--color-gold);
   }
 
   .field {
-    background: rgb(255 255 255 / 0.04);
+    border-radius: var(--radius-control);
+    background: rgb(255 255 255 / 0.03);
     border: 1px solid var(--color-line-strong);
     color: var(--color-ivory);
     transition: border-color 0.2s ease;
@@ -161,46 +151,75 @@ h3 {
     border-color: var(--color-gold);
   }
 
-  .eyebrow {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+  /* Textos dentro de los dibujos */
+  .dim-text {
+    font: 500 9px var(--font-sans);
+    fill: var(--color-silver-dim);
+    letter-spacing: 0.04em;
   }
-}
+  .plan-text {
+    font: 500 6.5px var(--font-sans);
+    fill: var(--color-silver-dim);
+  }
 
-/* Respaldos dentro de la misma capa, para que el estado elegido (utilidades) siga ganando. */
-@layer components {
+  /* Respaldos: sin backdrop-filter, o si la persona pidió menos transparencia o más contraste */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
-      background: rgb(22 27 36 / 0.96);
+      background: rgb(22 27 36 / 0.97);
     }
-    .glass-soft {
-      background: rgb(255 255 255 / 0.06);
+    .glass-bar {
+      background: rgb(11 14 19 / 0.97);
     }
   }
-
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .glass,
-    .glass-soft {
+    .glass-bar {
       background: #161b24;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
     .glass,
-    .glass-soft,
+    .surface,
     .field {
       border-color: rgb(200 206 214 / 0.45);
     }
   }
 }
 
-/* En teléfonos el desenfoque cuesta más: menos radio, mismo resultado visual. */
-@media (max-width: 640px) {
-  .glass {
-    -webkit-backdrop-filter: blur(14px) saturate(130%);
-    backdrop-filter: blur(14px) saturate(130%);
+/* Los dibujos se trazan una vez al aparecer, solo si no se pidió menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  .draw [pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
   }
+  .draw .fade {
+    opacity: 0;
+    animation: fade 0.8s ease 1.3s forwards;
+  }
+  .step-in {
+    animation: step-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 640px) {
   body {
     background-attachment: scroll;
   }
@@ -214,9 +233,6 @@ h3 {
   body {
     background: #fff !important;
     color: #000;
-  }
-  body::before {
-    display: none;
   }
   .print-plain {
     border: 0 !important;

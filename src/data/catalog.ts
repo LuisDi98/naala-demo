@@ -9,6 +9,19 @@ export type HomeModel = {
   levels: number;
   basePrice: number;
   blurb: string;
+  /** Letra del modelo en el folleto. */
+  code: string;
+  /** Frente y altura de la fachada, para las cotas del dibujo. */
+  front: string;
+  height: string;
+  includes: string[];
+};
+
+/** Proyecto ficticio. */
+export const project = {
+  place: "Alto del Roble",
+  homes: 36,
+  delivery: "marzo de 2028",
 };
 
 export type Option = {
@@ -39,6 +52,10 @@ export const models: HomeModel[] = [
     levels: 1,
     basePrice: 118000,
     blurb: "Una planta, cocina abierta y patio trasero.",
+    code: "A",
+    front: "11,50 m",
+    height: "4,20 m",
+    includes: ["Cocina abierta a la sala", "Patio trasero con pérgola", "Cochera para un carro"],
   },
   {
     id: "cedro",
@@ -49,6 +66,10 @@ export const models: HomeModel[] = [
     levels: 2,
     basePrice: 149000,
     blurb: "Dos niveles, sala a doble altura y cuarto de pilas.",
+    code: "B",
+    front: "10,40 m",
+    height: "7,80 m",
+    includes: ["Sala a doble altura", "Cuarto de pilas techado", "Cochera para dos carros"],
   },
   {
     id: "colina",
@@ -59,6 +80,10 @@ export const models: HomeModel[] = [
     levels: 2,
     basePrice: 176000,
     blurb: "Terraza en el segundo nivel y estudio independiente.",
+    code: "C",
+    front: "12,20 m",
+    height: "6,60 m",
+    includes: ["Terraza en el segundo nivel", "Estudio en planta baja", "Cochera para dos carros"],
   },
 ];
 
@@ -77,9 +102,9 @@ export const categories: Category[] = [
         label: "Acabado de los muebles",
         kind: "single",
         options: [
-          { id: "nogal", label: "Nogal claro", price: 0, swatch: "linear-gradient(135deg,#b08559,#8a6440)" },
-          { id: "lino", label: "Lino blanco", price: 0, swatch: "linear-gradient(135deg,#f1ece3,#d9d1c4)" },
-          { id: "grafito", label: "Grafito mate", price: 180, swatch: "linear-gradient(135deg,#4a4d52,#2c2e31)" },
+          { id: "nogal", label: "Nogal claro", price: 0, swatch: "repeating-linear-gradient(98deg,rgb(0 0 0/.08) 0 1px,transparent 1px 6px),repeating-linear-gradient(94deg,rgb(255 255 255/.06) 0 2px,transparent 2px 13px),linear-gradient(135deg,#b08559,#8a6440)" },
+          { id: "lino", label: "Lino blanco", price: 0, swatch: "repeating-linear-gradient(0deg,rgb(0 0 0/.025) 0 1px,transparent 1px 3px),linear-gradient(135deg,#f1ece3,#d9d1c4)" },
+          { id: "grafito", label: "Grafito mate", price: 180, swatch: "radial-gradient(rgb(255 255 255/.06) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(135deg,#4a4d52,#2c2e31)" },
         ],
       },
       {
@@ -100,9 +125,9 @@ export const categories: Category[] = [
         help: "Porcelanato 60 × 60",
         kind: "single",
         options: [
-          { id: "arena", label: "Arena", price: 0, swatch: "linear-gradient(135deg,#ded3c2,#c8b9a2)" },
-          { id: "niebla", label: "Niebla", price: 0, swatch: "linear-gradient(135deg,#cfd2d4,#a9adb1)" },
-          { id: "carbon", label: "Carbón", price: 140, swatch: "linear-gradient(135deg,#5b5e62,#3c3f43)" },
+          { id: "arena", label: "Arena", price: 0, swatch: "linear-gradient(rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(135deg,#ded3c2,#c8b9a2)" },
+          { id: "niebla", label: "Niebla", price: 0, swatch: "linear-gradient(rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(135deg,#cfd2d4,#a9adb1)" },
+          { id: "carbon", label: "Carbón", price: 140, swatch: "linear-gradient(rgb(255 255 255/.12) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgb(255 255 255/.12) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(135deg,#5b5e62,#3c3f43)" },
         ],
       },
       {
@@ -111,8 +136,8 @@ export const categories: Category[] = [
         help: "Cerámica 60 × 30",
         kind: "single",
         options: [
-          { id: "marfil", label: "Marfil", price: 0, swatch: "linear-gradient(135deg,#efe6d6,#d8cbb3)" },
-          { id: "pizarra", label: "Pizarra", price: 0, swatch: "linear-gradient(135deg,#7b8086,#575c62)" },
+          { id: "marfil", label: "Marfil", price: 0, swatch: "linear-gradient(rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 17px,linear-gradient(90deg,rgb(0 0 0/.14) 1px,transparent 1px) 0 0/34px 17px,linear-gradient(135deg,#efe6d6,#d8cbb3)" },
+          { id: "pizarra", label: "Pizarra", price: 0, swatch: "linear-gradient(rgb(255 255 255/.14) 1px,transparent 1px) 0 0/34px 17px,linear-gradient(90deg,rgb(255 255 255/.14) 1px,transparent 1px) 0 0/34px 17px,linear-gradient(135deg,#7b8086,#575c62)" },
         ],
       },
     ],
@@ -126,9 +151,9 @@ export const categories: Category[] = [
         label: "Sobre de la cocina",
         kind: "single",
         options: [
-          { id: "granito-blanco", label: "Granito blanco", price: 0, swatch: "radial-gradient(circle at 30% 30%,#ffffff,#d9d9d6 60%,#b9bab6)" },
-          { id: "granito-gris", label: "Granito gris", price: 0, swatch: "radial-gradient(circle at 30% 30%,#c9c9c9,#8f9091 60%,#6c6d6e)" },
-          { id: "cuarzo-negro", label: "Cuarzo negro", price: 320, swatch: "radial-gradient(circle at 30% 30%,#55575a,#202123 65%)" },
+          { id: "granito-blanco", label: "Granito blanco", price: 0, swatch: "radial-gradient(rgb(0 0 0/.22) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgb(0 0 0/.14) 1px,transparent 1.6px) 3px 4px/11px 9px,radial-gradient(circle at 30% 30%,#ffffff,#d9d9d6 60%,#b9bab6)" },
+          { id: "granito-gris", label: "Granito gris", price: 0, swatch: "radial-gradient(rgb(0 0 0/.22) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgb(0 0 0/.14) 1px,transparent 1.6px) 3px 4px/11px 9px,radial-gradient(circle at 30% 30%,#c9c9c9,#8f9091 60%,#6c6d6e)" },
+          { id: "cuarzo-negro", label: "Cuarzo negro", price: 320, swatch: "radial-gradient(rgb(255 255 255/.35) 1px,transparent 1.6px) 0 0/9px 9px,radial-gradient(rgb(255 255 255/.18) 1px,transparent 1.6px) 4px 3px/13px 11px,radial-gradient(circle at 30% 30%,#55575a,#202123 65%)" },
         ],
       },
     ],

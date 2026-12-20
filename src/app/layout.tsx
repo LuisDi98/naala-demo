@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["500", "600"],
-  style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
 });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Lumen Residencial · demo del configurador",
@@ -24,14 +23,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${cormorant.variable} ${inter.variable}`}>
+    <html lang="es" className={`${cormorant.variable} ${instrument.variable}`}>
       <body className="min-h-screen">
-        <div className="no-print border-b border-line bg-white/[0.03] px-4 py-2 text-center text-xs tracking-wide text-silver">
+        <div className="no-print border-b border-line px-4 py-2 text-center text-xs text-silver">
           Demo con marca y datos ficticios. Configurador real hecho por{" "}
-          <a
-            href="https://github.com/Forkode-team"
-            className="font-semibold text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-light"
-          >
+          <a href="https://github.com/Forkode-team" className="font-semibold text-gold underline underline-offset-4 hover:text-gold-light">
             ForKode
           </a>
           .

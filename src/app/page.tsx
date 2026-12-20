@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { House } from "@/components/house";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Elevation, FloorPlan } from "@/components/drawings";
 import {
   categories,
   DEMO_PIN,
@@ -10,6 +10,7 @@ import {
   lines,
   models,
   money,
+  project,
   type HomeModel,
   type Question,
   type Selection,
@@ -18,6 +19,13 @@ import {
 type Step = "inicio" | "pin" | "configurar" | "contrato";
 
 const STORAGE_KEY = "lumen-demo";
+
+const STEPS: { id: Step; label: string }[] = [
+  { id: "inicio", label: "Modelo" },
+  { id: "pin", label: "Acceso" },
+  { id: "configurar", label: "Acabados" },
+  { id: "contrato", label: "Anexo" },
+];
 
 export default function Page() {
   const [step, setStep] = useState<Step>("inicio");
@@ -54,124 +62,168 @@ export default function Page() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24">
-      <header className="no-print flex items-center justify-between gap-4 py-6">
-        <button type="button" onClick={() => setStep("inicio")} className="group flex items-baseline gap-2 text-left">
-          <span className="font-display text-3xl font-semibold tracking-[0.18em] text-ivory">LUMEN</span>
-          <span className="eyebrow text-gold transition-colors group-hover:text-gold-light">Residencial</span>
-        </button>
-        <Stepper step={step} />
+    <>
+      <header className="glass-bar no-print sticky top-0 z-20">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+          <button type="button" onClick={() => setStep("inicio")} className="flex items-baseline gap-2.5 text-left">
+            <span className="font-display text-2xl font-semibold tracking-[0.2em] text-ivory">LUMEN</span>
+            <span className="text-sm text-silver">Residencial</span>
+          </button>
+          <Stepper step={step} />
+        </div>
       </header>
 
-      {step === "inicio" && <Inicio onChoose={choose} />}
-      {step === "pin" && model && (
-        <Pin model={model} buyer={buyer} setBuyer={setBuyer} onBack={() => setStep("inicio")} onOk={() => setStep("configurar")} />
-      )}
-      {step === "configurar" && model && (
-        <Configurar
-          model={model}
-          selection={selection}
-          setSelection={setSelection}
-          onBack={() => setStep("inicio")}
-          onDone={() => setStep("contrato")}
-        />
-      )}
-      {step === "contrato" && model && (
-        <Contrato model={model} selection={selection} buyer={buyer} onBack={() => setStep("configurar")} />
-      )}
-    </main>
+      <main key={step} className="step-in mx-auto max-w-6xl px-5 pb-24">
+        {step === "inicio" && <Inicio onChoose={choose} />}
+        {step === "pin" && model && (
+          <Pin model={model} buyer={buyer} setBuyer={setBuyer} onBack={() => setStep("inicio")} onOk={() => setStep("configurar")} />
+        )}
+        {step === "configurar" && model && (
+          <Configurar
+            model={model}
+            selection={selection}
+            setSelection={setSelection}
+            onBack={() => setStep("inicio")}
+            onDone={() => setStep("contrato")}
+          />
+        )}
+        {step === "contrato" && model && (
+          <Contrato model={model} selection={selection} buyer={buyer} onBack={() => setStep("configurar")} />
+        )}
+      </main>
+    </>
   );
 }
 
 function Stepper({ step }: { step: Step }) {
-  const steps: { id: Step; label: string }[] = [
-    { id: "inicio", label: "Modelo" },
-    { id: "pin", label: "Acceso" },
-    { id: "configurar", label: "Personalizar" },
-    { id: "contrato", label: "Contrato" },
-  ];
-  const current = steps.findIndex((s) => s.id === step);
+  const current = STEPS.findIndex((s) => s.id === step);
   return (
-    <ol className="glass hidden items-center gap-1 rounded-full p-1 text-sm sm:flex" aria-label="Pasos">
-      {steps.map((s, i) => (
-        <li key={s.id}>
-          <span
-            aria-current={i === current ? "step" : undefined}
-            className={`block rounded-full px-3.5 py-1.5 ${
-              i === current
-                ? "bg-gold/15 font-semibold text-gold-light ring-1 ring-gold/50"
-                : i < current
-                  ? "text-silver"
-                  : "text-silver-dim"
-            }`}
-          >
-            <span className="tabular-nums">{i + 1}</span> · {s.label}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <p className="text-sm text-silver sm:hidden">
+        Paso <span className="text-ivory tabular-nums">{current + 1}</span> de 4 · {STEPS[current].label}
+      </p>
+      <ol className="hidden items-center text-sm sm:flex" aria-label="Pasos">
+        {STEPS.map((s, i) => (
+          <li key={s.id} className="flex items-center">
+            {i > 0 && <span aria-hidden="true" className={`mx-3 h-px w-8 ${i <= current ? "bg-gold/60" : "bg-line-strong"}`} />}
+            <span aria-current={i === current ? "step" : undefined} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={`size-2 rounded-full ${
+                  i === current ? "bg-gold ring-4 ring-gold/20" : i < current ? "bg-silver" : "border border-silver-dim"
+                }`}
+              />
+              <span className={i === current ? "text-ivory" : i < current ? "text-silver" : "text-silver-dim"}>{s.label}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+/** Número de sección al estilo de una lámina de planos. */
+function Marker({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-3 text-sm text-silver">
+      <span className="font-display text-xl font-semibold text-gold lining-nums">{n}</span>
+      <span aria-hidden="true" className="h-px w-10 bg-line-strong" />
+      {children}
+    </p>
   );
 }
 
 function Inicio({ onChoose }: { onChoose: (m: HomeModel) => void }) {
+  const hero = models.find((m) => m.id === "cedro") ?? models[0];
   return (
     <>
-      <section className="grid items-center gap-10 py-12 md:grid-cols-[1.05fr_1fr] md:py-20">
-        <div>
-          <p className="eyebrow text-gold">Residencial de ejemplo</p>
-          <h1 className="mt-4 text-5xl leading-[1.02] font-medium text-ivory md:text-7xl">
-            Personalizá tu casa <em className="font-display text-gold-light italic">antes</em> de mudarte.
-          </h1>
-          <span aria-hidden="true" className="mt-6 block h-px w-24 bg-linear-to-r from-gold to-silver/40" />
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-silver">
-            Elegí tu modelo, escogé acabados y equipamiento, y recibí tu contrato listo para revisar. Todo desde el navegador.
+      <section className="grid items-end gap-12 pt-14 pb-16 md:grid-cols-12 md:pt-20">
+        <div className="md:col-span-5">
+          <Marker n="01">
+            {project.place} · {project.homes} casas
+          </Marker>
+          <h1 className="mt-6 text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.98] text-ivory">Personalizá tu casa antes de mudarte.</h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-silver">
+            Escogé modelo, acabados y equipamiento en unos minutos. Al final te queda el anexo de tu contrato con cada elección y su
+            precio, listo para revisar con ventas.
           </p>
-          <a href="#modelos" className="btn-gold mt-9 inline-block rounded-full px-7 py-3.5 font-semibold">
-            Ver modelos
-          </a>
+          <div className="mt-9 flex flex-wrap items-center gap-6">
+            <a href="#modelos" className="btn-gold px-6 py-3.5">
+              Ver los tres modelos
+            </a>
+            <span className="text-sm text-silver-dim">Entregas desde {project.delivery}</span>
+          </div>
         </div>
-        <div className="glass hairline rounded-[2rem] p-6 md:p-8">
-          <House levels={2} className="w-full" />
-        </div>
+
+        <figure className="md:col-span-7">
+          <Elevation model={hero} animate title={`Fachada principal del ${hero.name}`} className="w-full" />
+          <figcaption className="mt-2 grid grid-cols-3 border border-line text-xs text-silver-dim">
+            <span className="border-r border-line px-3 py-2">Lámina A-01</span>
+            <span className="border-r border-line px-3 py-2">Fachada · {hero.name}</span>
+            <span className="px-3 py-2">Escala 1:100</span>
+          </figcaption>
+        </figure>
       </section>
 
-      <section id="modelos" className="scroll-mt-8 py-10">
-        <p className="eyebrow text-silver">Colección</p>
-        <h2 className="mt-2 text-4xl font-medium md:text-5xl">Modelos disponibles</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+      <dl className="grid grid-cols-3 border-y border-line">
+        <Stat value={String(project.homes)} label="casas en total" />
+        <Stat value={String(models.length)} label="modelos" />
+        <Stat value={String(categories.length)} label="categorías de acabados" />
+      </dl>
+
+      <section id="modelos" className="scroll-mt-24 pt-20">
+        <Marker n="02">Modelos</Marker>
+        <h2 className="mt-5 max-w-xl text-4xl md:text-5xl">Tres casas, una misma calle.</h2>
+
+        <ol className="mt-12">
           {models.map((m) => (
-            <article key={m.id} className="glass hairline flex flex-col rounded-3xl p-5">
-              <div className="glass-soft rounded-2xl p-4">
-                <House levels={m.levels} className="w-full" />
+            <li key={m.id} className="grid gap-8 border-t border-line py-12 md:grid-cols-12 md:gap-10">
+              <div className="md:col-span-7">
+                <Elevation model={m} title={`Fachada del ${m.name}`} className="w-full" />
+                <div className="mt-6 flex items-end gap-5">
+                  <FloorPlan model={m} className="w-40 shrink-0 sm:w-48" />
+                  <p className="pb-1 text-xs text-silver-dim">Planta baja, sin escala</p>
+                </div>
               </div>
-              <h3 className="mt-6 text-3xl font-medium">{m.name}</h3>
-              <p className="mt-1 text-silver">{m.blurb}</p>
-              <dl className="mt-5 grid grid-cols-4 divide-x divide-line rounded-xl border border-line text-center text-sm">
-                <Fact label="m²" value={m.area} />
-                <Fact label="Cuartos" value={m.bedrooms} />
-                <Fact label="Baños" value={m.bathrooms} />
-                <Fact label="Niveles" value={m.levels} />
-              </dl>
-              <p className="mt-5 flex items-baseline justify-between text-sm text-silver">
-                <span className="eyebrow">Desde</span>
-                <span className="font-display text-2xl font-semibold text-gold-light lining-nums tabular-nums">{money(m.basePrice)}</span>
-              </p>
-              <button type="button" onClick={() => onChoose(m)} className="btn-ghost mt-5 rounded-full px-5 py-3 font-semibold">
-                Personalizar {m.name}
-              </button>
-            </article>
+              <div className="flex flex-col md:col-span-5 md:pt-6">
+                <p className="text-sm text-gold">Modelo {m.code}</p>
+                <h3 className="mt-1 text-4xl">{m.name.replace("Modelo ", "")}</h3>
+                <p className="mt-3 text-silver">{m.blurb}</p>
+                <p className="mt-5 text-sm text-ivory">
+                  {m.area} m² · {m.bedrooms} dormitorios · {String(m.bathrooms).replace(".", ",")} baños · {m.levels}{" "}
+                  {m.levels === 1 ? "nivel" : "niveles"}
+                </p>
+                <ul className="mt-5 flex flex-col gap-2 text-sm text-silver">
+                  {m.includes.map((x) => (
+                    <li key={x} className="flex gap-3">
+                      <span aria-hidden="true" className="mt-2 h-px w-3 shrink-0 bg-gold" />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                  <p>
+                    <span className="block text-xs text-silver-dim">Precio base</span>
+                    <span className="font-display text-3xl font-semibold text-gold-light lining-nums tabular-nums">{money(m.basePrice)}</span>
+                  </p>
+                  <button type="button" onClick={() => onChoose(m)} className="btn-line px-5 py-3">
+                    Personalizar {m.name.replace("Modelo ", "")}
+                  </button>
+                </div>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
     </>
   );
 }
 
-function Fact({ label, value }: { label: string; value: number }) {
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="px-1 py-2.5">
-      <dt className="text-xs text-silver-dim">{label}</dt>
-      <dd className="mt-0.5 font-semibold text-ivory tabular-nums">{value}</dd>
+    <div className="flex flex-col-reverse border-r border-line px-2 py-6 text-center last:border-r-0 sm:px-6">
+      <dt className="mt-1 text-xs text-silver sm:text-sm">{label}</dt>
+      <dd className="font-display text-4xl font-semibold text-ivory lining-nums md:text-5xl">{value}</dd>
     </div>
   );
 }
@@ -201,28 +253,38 @@ function Pin({
   }
 
   return (
-    <section className="mx-auto max-w-md py-12">
-      <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
-        ← Cambiar modelo
-      </button>
-      <p className="eyebrow mt-6 text-gold">Acceso privado</p>
-      <h1 className="mt-2 text-4xl font-medium">Acceso con PIN</h1>
-      <p className="mt-3 leading-relaxed text-silver">
-        En el proyecto real, ventas genera un PIN de un solo uso para cada comprador del {model.name}. En esta demo usá{" "}
-        <strong className="text-gold-light tabular-nums">{DEMO_PIN}</strong>.
-      </p>
-      <form onSubmit={submit} className="glass hairline mt-8 flex flex-col gap-5 rounded-3xl p-6 md:p-7" noValidate>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-silver">
-          Nombre completo
+    <section className="grid gap-12 py-14 md:grid-cols-12 md:py-20">
+      <div className="md:col-span-6">
+        <button type="button" onClick={onBack} className="link text-sm">
+          ← Cambiar modelo
+        </button>
+        <h1 className="mt-6 text-5xl">Tu PIN de compra</h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-silver">
+          Ventas te entrega un PIN de un solo uso cuando reservás el {model.name}. Así solo vos podés elegir los acabados de tu casa.
+        </p>
+        <p className="mt-4 text-silver">
+          En esta demo usá <strong className="font-semibold text-gold-light tabular-nums">{DEMO_PIN}</strong>.
+        </p>
+        <div className="mt-10 hidden max-w-sm md:block">
+          <Elevation model={model} dims={false} className="w-full opacity-80" />
+          <p className="mt-2 text-xs text-silver-dim">
+            Modelo {model.code} · {model.name} · {model.area} m²
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="surface flex flex-col gap-5 self-start p-6 md:col-span-5 md:col-start-8 md:p-8" noValidate>
+        <label className="flex flex-col gap-2 text-sm text-silver">
+          Nombre completo, como irá en el contrato
           <input
             value={buyer}
             onChange={(e) => setBuyer(e.target.value)}
             autoComplete="name"
-            className="field rounded-xl px-3.5 py-3 text-base font-normal outline-none"
+            className="field px-3.5 py-3 text-base outline-none"
           />
         </label>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-silver">
-          PIN
+        <label className="flex flex-col gap-2 text-sm text-silver">
+          PIN de 4 dígitos
           <input
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
@@ -230,7 +292,7 @@ function Pin({
             autoComplete="one-time-code"
             aria-describedby={error ? "pin-error" : undefined}
             aria-invalid={Boolean(error)}
-            className="field rounded-xl px-3.5 py-3 font-mono text-lg tracking-[0.5em] outline-none"
+            className="field px-3.5 py-3 font-mono text-lg tracking-[0.5em] outline-none"
           />
         </label>
         {error && (
@@ -238,12 +300,40 @@ function Pin({
             {error}
           </p>
         )}
-        <button type="submit" className="btn-gold mt-1 rounded-full px-5 py-3.5 font-semibold">
-          Entrar
+        <button type="submit" className="btn-gold mt-1 px-5 py-3.5">
+          Entrar a mis acabados
         </button>
       </form>
     </section>
   );
+}
+
+/** Cifra que sube o baja hasta el nuevo valor en ~0,4 s (sin animación si se pidió menos movimiento). */
+function useTween(value: number) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = from.current;
+    if (reduce || start === value) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 400);
+      const eased = 1 - Math.pow(1 - k, 3);
+      const v = Math.round(start + (value - start) * eased);
+      from.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return shown;
 }
 
 function Configurar({
@@ -261,8 +351,11 @@ function Configurar({
 }) {
   const [tab, setTab] = useState(categories[0].id);
   const extras = useMemo(() => extrasTotal(selection), [selection]);
+  const paid = useMemo(() => lines(selection).filter((l) => l.price > 0), [selection]);
+  const total = useTween(model.basePrice + extras);
   const category = categories.find((c) => c.id === tab) ?? categories[0];
   const tabIndex = categories.findIndex((c) => c.id === category.id);
+  const next = categories[tabIndex + 1];
 
   function pick(q: Question, optionId: string) {
     setSelection((s) => {
@@ -273,46 +366,52 @@ function Configurar({
   }
 
   return (
-    <section className="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <section className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
-        <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
+        <button type="button" onClick={onBack} className="link text-sm">
           ← Cambiar modelo
         </button>
-        <h1 className="mt-3 text-4xl font-medium md:text-5xl">Personalizá tu {model.name}</h1>
+        <h1 className="mt-5 text-4xl md:text-5xl">Acabados del {model.name}</h1>
 
-        <div role="tablist" aria-label="Categorías" className="glass mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              role="tab"
-              type="button"
-              aria-selected={c.id === category.id}
-              onClick={() => setTab(c.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                c.id === category.id ? "bg-gold/15 text-gold-light ring-1 ring-gold/50" : "text-silver hover:text-ivory"
-              }`}
-            >
-              {c.title}
-            </button>
-          ))}
+        <div className="mt-8 border-b border-line">
+          <div role="tablist" aria-label="Categorías" className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categories.map((c, i) => (
+              <button
+                key={c.id}
+                role="tab"
+                type="button"
+                aria-selected={c.id === category.id}
+                onClick={() => setTab(c.id)}
+                className={`shrink-0 border-b-2 pb-3 text-sm transition-colors ${
+                  c.id === category.id ? "border-gold text-ivory" : "border-transparent text-silver hover:text-ivory"
+                }`}
+              >
+                <span className={`mr-1.5 tabular-nums ${c.id === category.id ? "text-gold" : "text-silver-dim"}`}>{i + 1}</span>
+                {c.title}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div role="tabpanel" aria-label={category.title} className="mt-8 flex flex-col gap-10">
+        <div role="tabpanel" aria-label={category.title} key={category.id} className="step-in mt-10 flex flex-col gap-12">
           {category.questions.map((q) => (
             <fieldset key={q.id}>
-              <legend className="font-display text-2xl font-medium">{q.label}</legend>
-              {q.help && <p className="mt-1 text-sm text-silver">{q.help}</p>}
-              {q.kind === "multi" && <p className="mt-1 text-sm text-silver">Podés elegir varios.</p>}
+              <legend className="font-display text-2xl">{q.label}</legend>
+              {(q.help || q.kind === "multi") && (
+                <p className="mt-1 text-sm text-silver">
+                  {q.help}
+                  {q.help && q.kind === "multi" ? ". " : ""}
+                  {q.kind === "multi" ? "Podés elegir varios." : ""}
+                </p>
+              )}
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {q.options.map((o) => {
                   const checked = selection[q.id]?.includes(o.id) ?? false;
                   return (
                     <label
                       key={o.id}
-                      className={`glass-soft relative flex cursor-pointer flex-col gap-3 rounded-2xl p-3 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-light ${
-                        checked
-                          ? "border-gold/80 bg-gold/[0.08] shadow-[0_0_0_1px_rgb(201_169_110/0.35),0_12px_30px_-18px_rgb(201_169_110/0.6)]"
-                          : "hover:border-line-strong"
+                      className={`surface relative flex cursor-pointer flex-col gap-3 p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-light ${
+                        checked ? "border-gold" : "hover:border-line-strong"
                       }`}
                     >
                       <input
@@ -322,20 +421,21 @@ function Configurar({
                         onChange={() => pick(q, o.id)}
                         className="sr-only"
                       />
-                      {o.swatch && (
-                        <span className="block h-16 rounded-xl border border-white/10" style={{ background: o.swatch }} />
-                      )}
-                      <span className="flex items-center justify-between gap-2 text-sm">
+                      {o.swatch && <span className="block h-20 rounded-[4px]" style={{ background: o.swatch }} />}
+                      <span className="flex items-center justify-between gap-2 pr-7 text-sm">
                         <span className="font-semibold text-ivory">{o.label}</span>
-                        <span className={`tabular-nums ${o.price ? "text-gold" : "text-silver"}`}>
+                        <span className={`tabular-nums ${o.price ? "text-gold" : "text-silver-dim"}`}>
                           {o.price ? `+ ${money(o.price)}` : "Incluido"}
                         </span>
                       </span>
-                      {checked && (
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-gold-light">
-                          <Check /> Seleccionado
-                        </span>
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute right-3 bottom-3 grid size-5 place-items-center rounded-full transition-colors ${
+                          checked ? "bg-gold text-onyx" : "border border-line-strong"
+                        }`}
+                      >
+                        {checked && <Check />}
+                      </span>
                     </label>
                   );
                 })}
@@ -344,51 +444,62 @@ function Configurar({
           ))}
         </div>
 
-        <div className="mt-12 flex justify-between gap-3">
-          <button
-            type="button"
-            disabled={tabIndex === 0}
-            onClick={() => setTab(categories[tabIndex - 1].id)}
-            className="btn-ghost rounded-full px-6 py-2.5 font-semibold disabled:opacity-40"
-          >
-            Anterior
-          </button>
-          {tabIndex < categories.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setTab(categories[tabIndex + 1].id)}
-              className="btn-ghost rounded-full px-6 py-2.5 font-semibold"
-            >
-              Siguiente
+        <div className="mt-14 flex items-center justify-between gap-4 border-t border-line pt-6">
+          {tabIndex > 0 ? (
+            <button type="button" onClick={() => setTab(categories[tabIndex - 1].id)} className="link text-sm">
+              ← {categories[tabIndex - 1].title}
             </button>
           ) : (
-            <button type="button" onClick={onDone} className="btn-gold rounded-full px-6 py-2.5 font-semibold">
+            <span />
+          )}
+          {next ? (
+            <button type="button" onClick={() => setTab(next.id)} className="btn-line px-5 py-3">
+              Siguiente: {next.title} →
+            </button>
+          ) : (
+            <button type="button" onClick={onDone} className="btn-gold px-5 py-3">
               Ver contrato
             </button>
           )}
         </div>
       </div>
 
-      <aside className="glass hairline h-fit rounded-3xl p-6 lg:sticky lg:top-6">
-        <p className="eyebrow text-silver">Resumen</p>
-        <h2 className="mt-1 text-2xl font-medium">{model.name}</h2>
+      <aside className="glass h-fit p-6 lg:sticky lg:top-24">
+        <Elevation model={model} dims={false} className="w-full opacity-90" />
+        <p className="mt-4 text-sm text-gold">Modelo {model.code}</p>
+        <h2 className="text-3xl">{model.name}</h2>
         <dl className="mt-5 flex flex-col gap-2.5 text-sm">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-4">
             <dt className="text-silver">Precio base</dt>
             <dd className="tabular-nums">{money(model.basePrice)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-silver">Extras</dt>
-            <dd aria-live="polite" className="tabular-nums">
-              {money(extras)}
+          {paid.length === 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt className="text-silver">Extras</dt>
+              <dd className="text-silver-dim">Ninguno todavía</dd>
+            </div>
+          ) : (
+            paid.map((l) => (
+              <div key={l.question} className="flex justify-between gap-4">
+                <dt className="text-silver">
+                  <span className="block text-xs text-silver-dim">{l.question}</span>
+                  {l.answer}
+                </dt>
+                <dd className="shrink-0 text-gold tabular-nums">+ {money(l.price)}</dd>
+              </div>
+            ))
+          )}
+          <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
+            <dt className="text-silver">Total</dt>
+            <dd className="font-display text-3xl font-semibold text-gold-light lining-nums tabular-nums">
+              <span aria-hidden="true">{money(total)}</span>
+              <span className="sr-only" aria-live="polite">
+                {money(model.basePrice + extras)}
+              </span>
             </dd>
           </div>
-          <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
-            <dt className="eyebrow text-silver">Total</dt>
-            <dd className="font-display text-3xl font-semibold text-gold-light lining-nums tabular-nums">{money(model.basePrice + extras)}</dd>
-          </div>
         </dl>
-        <button type="button" onClick={onDone} className="btn-gold mt-6 w-full rounded-full px-5 py-3.5 font-semibold">
+        <button type="button" onClick={onDone} className="btn-gold mt-6 w-full px-5 py-3.5">
           Ver contrato
         </button>
       </aside>
@@ -398,9 +509,8 @@ function Configurar({
 
 function Check() {
   return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M4.8 8.2l2.1 2.1 4.3-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <path d="M3.5 8.4l2.9 2.9 6-6.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -418,34 +528,45 @@ function Contrato({
 }) {
   const rows = lines(selection);
   const extras = extrasTotal(selection);
-  const today = new Intl.DateTimeFormat("es-CR", { dateStyle: "long" }).format(new Date());
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("es-CR", { dateStyle: "long" }).format(now);
+  const folio = `LR-${model.code}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
 
   return (
-    <section className="py-8">
+    <section className="py-10">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
-          ← Volver a personalizar
+        <button type="button" onClick={onBack} className="link text-sm">
+          ← Volver a los acabados
         </button>
-        <button type="button" onClick={() => window.print()} className="btn-gold rounded-full px-6 py-2.5 font-semibold">
+        <button type="button" onClick={() => window.print()} className="btn-gold px-5 py-3">
           Imprimir o guardar en PDF
         </button>
       </div>
 
       {/* El documento va en papel sólido: el vidrio es para la interfaz, no para leer tablas. */}
-      <article className="print-plain mx-auto mt-8 max-w-3xl rounded-3xl bg-paper p-6 sm:p-8 text-paper-ink shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] ring-1 ring-gold/30 md:p-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gold-ink/30 pb-4">
-          <span className="font-display text-xl font-semibold tracking-[0.18em]">LUMEN</span>
-          <span className="eyebrow text-gold-ink">Documento de ejemplo, sin validez</span>
-        </div>
-        <h1 className="mt-8 text-center text-4xl font-medium">Anexo de personalización</h1>
-        <p className="mt-6 leading-relaxed text-paper-muted">
+      <article className="print-plain mx-auto mt-8 max-w-3xl rounded-[4px] bg-paper p-6 text-paper-ink shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] sm:p-12">
+        <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-b border-paper-ink pb-5">
+          <div>
+            <p className="font-display text-2xl font-semibold tracking-[0.2em]">LUMEN</p>
+            <p className="text-xs text-paper-muted">Residencial · {project.place}</p>
+          </div>
+          <div className="text-xs sm:text-right">
+            <p className="text-paper-muted">
+              Folio <span className="font-semibold text-paper-ink tabular-nums">{folio}</span>
+            </p>
+            <p className="mt-0.5 font-semibold text-gold-ink">Documento de ejemplo, sin validez</p>
+          </div>
+        </header>
+
+        <h1 className="mt-10 text-4xl">Anexo de personalización</h1>
+        <p className="mt-4 leading-relaxed text-paper-muted">
           En la fecha {today}, {buyer || "el comprador"} elige las siguientes opciones para su vivienda {model.name} ({model.area} m²) en
           Lumen Residencial, un proyecto ficticio.
         </p>
 
-        <table className="mt-8 w-full text-left text-sm [&_td]:pr-3 [&_th]:pr-3 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0">
+        <table className="mt-8 w-full text-left text-sm [&_td:last-child]:pr-0 [&_td]:pr-3 [&_th:last-child]:pr-0 [&_th]:pr-3">
           <thead>
-            <tr className="border-b border-paper-ink/20 text-paper-muted">
+            <tr className="border-b border-paper-ink/25 text-paper-muted">
               <th className="py-2 font-semibold">Categoría</th>
               <th className="py-2 font-semibold">Elemento</th>
               <th className="py-2 font-semibold">Elección</th>
@@ -484,7 +605,7 @@ function Contrato({
           </tfoot>
         </table>
 
-        <p className="mt-10 text-sm text-paper-muted">
+        <p className="mt-12 border-t border-paper-ink/15 pt-5 text-sm text-paper-muted">
           En el proyecto real, este documento se genera en el servidor desde una plantilla, se convierte a PDF y se envía por correo. En
           esta demo se arma en el navegador.
         </p>
