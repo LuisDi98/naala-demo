@@ -273,14 +273,14 @@ function Configurar({
   }
 
   return (
-    <section className="grid gap-8 py-8 lg:grid-cols-[1fr_340px]">
-      <div>
+    <section className="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0">
         <button type="button" onClick={onBack} className="text-sm text-silver hover:text-gold-light">
           ← Cambiar modelo
         </button>
         <h1 className="mt-3 text-4xl font-medium md:text-5xl">Personalizá tu {model.name}</h1>
 
-        <div role="tablist" aria-label="Categorías" className="glass mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1">
+        <div role="tablist" aria-label="Categorías" className="glass mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => (
             <button
               key={c.id}
