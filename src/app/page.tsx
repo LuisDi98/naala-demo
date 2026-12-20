@@ -432,8 +432,8 @@ function Contrato({
       </div>
 
       {/* El documento va en papel sólido: el vidrio es para la interfaz, no para leer tablas. */}
-      <article className="print-plain mx-auto mt-8 max-w-3xl rounded-3xl bg-paper p-8 text-paper-ink shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] ring-1 ring-gold/30 md:p-12">
-        <div className="flex items-baseline justify-between border-b border-gold-ink/30 pb-4">
+      <article className="print-plain mx-auto mt-8 max-w-3xl rounded-3xl bg-paper p-6 sm:p-8 text-paper-ink shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] ring-1 ring-gold/30 md:p-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gold-ink/30 pb-4">
           <span className="font-display text-xl font-semibold tracking-[0.18em]">LUMEN</span>
           <span className="eyebrow text-gold-ink">Documento de ejemplo, sin validez</span>
         </div>
@@ -443,7 +443,7 @@ function Contrato({
           Lumen Residencial, un proyecto ficticio.
         </p>
 
-        <table className="mt-8 w-full text-left text-sm">
+        <table className="mt-8 w-full text-left text-sm [&_td]:pr-3 [&_th]:pr-3 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0">
           <thead>
             <tr className="border-b border-paper-ink/20 text-paper-muted">
               <th className="py-2 font-semibold">Categoría</th>
