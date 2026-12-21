@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <div className="no-print border-b border-line px-4 py-2 text-center text-xs text-silver">
           Demo con marca y datos ficticios. Configurador real hecho por{" "}
-          <a href="https://github.com/Forkode-team" className="font-semibold text-gold underline underline-offset-4 hover:text-gold-light">
+          <a href="https://forkode.vercel.app" className="font-semibold text-gold underline underline-offset-4 hover:text-gold-light">
             ForKode
           </a>
           .
